@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mandal Qualified Students &amp; Nodal Teacher Portal</title>
+  <style>
+    :root {
+      --primary: #2d5a82;
+      --primary-dark: #1f4261;
+      --bg: #f4f7fa;
+      --card: #ffffff;
+      --border: #d8e1ea;
+      --text: #162a3d;
+      --muted: #64748b;
+      --pending-bg: #fef3c7;
+      --pending-text: #92400e;
+      --submitted-bg: #dcfce7;
+      --submitted-text: #166534;
+    }
+
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 24px 20px; }
+
+    /* Header */
+    .header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+      padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 24px; gap: 16px;
+    }
+    .eyebrow { font-size: 11px; letter-spacing: 1.5px; color: var(--muted); font-weight: 600; text-transform: uppercase; margin-bottom: 4px; }
+    .header h1 { margin: 0; font-size: 24px; color: var(--primary); font-weight: 700; }
+
+    .nav-tabs { display: flex; background: #e8eef4; padding: 4px; border-radius: 10px; gap: 4px; }
+    .nav-btn {
+      border: none; background: transparent; padding: 8px 16px; border-radius: 8px; cursor: pointer;
+      font-weight: 600; font-size: 13px; color: var(--text); display: flex; align-items: center; gap: 6px;
+    }
+    .nav-btn.active { background: var(--primary); color: #fff; box-shadow: 0 2px 6px rgba(45,90,130,0.2); }
+
+    /* Layout */
+    .grid { display: grid; grid-template-columns: 380px 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 20px; box-shadow: 0 2px 8px rgba(15,23,42,0.03);
+    }
+
+    /* Sidebar */
+    .section-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; display: block; }
+    select {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 14px; font-weight: 500; color: var(--text); background: #fff; margin-bottom: 16px;
+    }
+
+    .progress-box {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 16px;
+    }
+    .progress-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; margin-bottom: 8px; }
+    .progress-track { height: 6px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s ease; }
+
+    .filter-row { display: flex; gap: 8px; margin-bottom: 14px; align-items: center; }
+    .search-input {
+      flex: 1; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px;
+    }
+    .filter-pills { display: flex; background: #f1f5f9; border-radius: 8px; padding: 2px; }
+    .pill-btn {
+      border: none; background: transparent; font-size: 11px; font-weight: 600; padding: 5px 8px;
+      border-radius: 6px; cursor: pointer; color: var(--muted);
+    }
+    .pill-btn.active { background: var(--primary); color: #fff; }
+
+    .mandal-list {
+      max-height: 440px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 4px;
+    }
+    .mandal-item {
+      border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center; transition: 0.15s; background: #fff;
+    }
+    .mandal-item:hover { border-color: var(--primary); background: #f8fafc; }
+    .mandal-item.selected { border: 1.5px solid var(--primary); background: #eef4f9; }
+    .mandal-name { font-size: 13px; font-weight: 600; color: var(--text); }
+
+    .badge {
+      font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 99px; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .badge.pending { background: var(--pending-bg); color: var(--pending-text); }
+    .badge.submitted { background: var(--submitted-bg); color: var(--submitted-text); }
+
+    /* Main Panel */
+    .panel-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
+    .panel-district { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .panel-mandal { font-size: 22px; font-weight: 700; margin: 2px 0 0; }
+
+    .sub-heading {
+      display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .hint-tag { font-size: 11px; background: #1d4ed8; color: #fff; padding: 2px 8px; border-radius: 4px; font-weight: 600; }
+
+    .class-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+    @media (max-width: 600px) { .class-grid { grid-template-columns: 1fr; } }
+
+    .class-card {
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px;
+      display: flex; justify-content: space-between; align-items: center; background: #fff;
+    }
+    .class-label { font-size: 13px; font-weight: 600; }
+    .stepper { display: flex; align-items: center; gap: 4px; }
+    .step-btn, .num-btn {
+      width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--border);
+      background: #fff; font-size: 12px; font-weight: 600; cursor: pointer; color: var(--text);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .step-btn:hover, .num-btn:hover { background: #f1f5f9; }
+    .num-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .teacher-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 22px; }
+    @media (max-width: 600px) { .teacher-grid { grid-template-columns: 1fr; } }
+    .field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+    .field input {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px;
+    }
+
+    .panel-footer {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      padding-top: 16px; border-top: 1px solid var(--border);
+    }
+    .total-text { font-size: 13px; color: var(--muted); }
+    .total-text strong { color: var(--text); }
+
+    .save-btn {
+      background: var(--primary); color: #fff; border: none; padding: 11px 22px; border-radius: 8px;
+      font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .save-btn:hover { background: var(--primary-dark); }
+    .save-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* Summary Table */
+    .summary-table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { background: #f8fafc; font-weight: 700; color: var(--muted); font-size: 12px; }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #166534; color: #fff;
+      padding: 12px 18px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15); display: none; z-index: 999;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <div class="eyebrow">Andhra Pradesh · District Level Spell Bee</div>
+        <h1>Mandal Qualified Students &amp; Nodal Teacher Portal</h1>
+      </div>
+      <div class="nav-tabs">
+        <button class="nav-btn active" id="tabEntry" onclick="switchView('entry')">📝 Mandal Entry</button>
+        <button class="nav-btn" id="tabSummary" onclick="switchView('summary')">📊 District Summary</button>
+      </div>
+    </div>
+
+    <!-- ENTRY VIEW -->
+    <div id="entryView" class="grid">
+      <div class="card">
+        <label class="section-label" id="districtCountLabel">1. SELECT DISTRICT (28)</label>
+        <select id="districtSelect" onchange="onDistrictChange()"></select>
+
+        <div class="progress-box">
+          <div class="progress-head">
+            <span>District Progress</span>
+            <span id="progressText">0 / 0 Submitted</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+
+        <div class="filter-row">
+          <input type="text" class="search-input" id="mandalSearch" placeholder="Search mandals..." oninput="renderMandalList()" />
+          <div class="filter-pills">
+            <button class="pill-btn active" onclick="setFilter('all', this)">All</button>
+            <button class="pill-btn" onclick="setFilter('pending', this)">Pending</button>
+            <button class="pill-btn" onclick="setFilter('submitted', this)">Submitted</button>
+          </div>
+        </div>
+
+        <span class="section-label" id="mandalCountLabel">2. SELECT MANDAL</span>
+        <div class="mandal-list" id="mandalList"></div>
+      </div>
+
+      <div class="card">
+        <div class="panel-header">
+          <div>
+            <div class="panel-district" id="activeDistrictTitle">-</div>
+            <h2 class="panel-mandal" id="activeMandalTitle">-</h2>
+          </div>
+          <span class="badge pending" id="activeStatusBadge">🕒 Pending</span>
+        </div>
+
+        <div class="sub-heading">
+          <span>🏅 Qualified Students by Class (Max 3 per Class)</span>
+          <span class="hint-tag">Integer 0–3</span>
+        </div>
+
+        <div class="class-grid" id="classGrid"></div>
+
+        <div class="sub-heading" style="margin-bottom: 10px;">Nodal Teacher Details</div>
+        <div class="teacher-grid">
+          <div class="field">
+            <label for="teacherName">Nodal Teacher Name</label>
+            <input type="text" id="teacherName" placeholder="Enter full name" />
+          </div>
+          <div class="field">
+            <label for="teacherPhone">10-Digit Phone Number</label>
+            <input type="tel" id="teacherPhone" maxlength="10" placeholder="10-digit mobile number" oninput="this.value=this.value.replace(/[^0-9]/g,'')" />
+          </div>
+        </div>
+
+        <div class="panel-footer">
+          <div class="total-text">Sheet-evaluated Total Qualified: <strong id="totalQualifiedText">Pending save</strong></div>
+          <button class="save-btn" id="saveBtn" onclick="saveSubmission()">💾 Save Mandal Submission</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUMMARY VIEW -->
+    <div id="summaryView" class="card hidden">
+      <div class="panel-header">
+        <div>
+          <div class="panel-district">Overview</div>
+          <h2 class="panel-mandal">District-wise Submission Summary</h2>
+        </div>
+      </div>
+      <div class="summary-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>District</th>
+              <th>Submitted / Total Mandals</th>
+              <th>Class 6</th>
+              <th>Class 7</th>
+              <th>Class 8</th>
+              <th>Class 9</th>
+              <th>Class 10</th>
+              <th>Class 11</th>
+              <th>Class 12</th>
+              <th>Total Qualified</th>
+            </tr>
+          </thead>
+          <tbody id="summaryTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzbdtAsexW2i8OBoPke2tADXVZ7fO7HNMtabAwK74C5Ozt5fVIuawRwbuFpOrTIkTLAeA/exec';
+
+    const DATA_MAP = {
+      "Alluri Sitharama Raju": ["Ananthagiri","Araku Valley","Chintapalle","Dumbriguda","G. Madugula","Gudem Kotha Veedhi","Hukumpeta","Koyyuru","Munchingi Puttu","Paderu","Peda Bayalu"],
+      "Anakapalli": ["Anakapalli","Atchutapuram","Butchayyapeta","Cheedikada","Chodavaram","Devarapalli","Elamanchili","Golugonda","K. Kotapadu","Kasimkota","Kotauratla","Madugula","Makavarapalem","Munagapaka","Nakkapalli","Narsipatnam","Nathavaram","Paravada","Payakaraopeta","Rambilli","Ravikamatham","Rolugunta","S. Rayavaram","Sabbavaram"],
+      "Ananthapuramu": ["Anantapur Rural","Anantapur Urban","Atmakur","Beluguppa","Bommanahal","Brahmasamudram","Bukkaraya Samudram","D.Hirehal","Garladinne","Gooty","Gummagatta","Guntakal","Kalyandurg","Kambadur","Kanekal","Kudair","Kundurpi","Narpala","Pamidi","Peddapappur","Peddavadugur","Putlur","Raptadu","Rayadurgam","Settur","Singanamala","Tadipatri","Uravakonda","Vajrakarur","Vidapanakal","Yadiki","Yellanur"],
+      "Annamayya": ["Beerangi Kothakota","Chinnamandyam","Chowdepalle","Galiveedu","Gurramkonda","Kalakada","Kalikiri","Kambhamvaripalle","Kurabalakota","Lakkireddipalli","Madanapalle","Mulakalacheruvu","Nimmanapalle","Peddamandyam","Peddathippasamudram","Pileru","Punganur","Ramapuram","Ramasamudram","Rayachoti","Sambepalli","Sodam","Somala","Thamballapalle","Vayalpad"],
+      "Bapatla": ["Amruthalur","Bapatla","Bhattiprolu","Cherukupalle","Chinaganjam","Chirala","Inkollu","Karamchedu","Karlapalem","Kollur","Martur","Nagaram","Nizampatnam","Parchur","Pittalavanipalem","Repalle","Tsunduru","Vemuru","Vetapalem","Yeddanapudi"],
+      "Chittoor": ["Baireddipalle","Bangarupalyam","Chittoor Rural","Chittoor Urban","Gangadhara Nellore","Gangavaram","Gudipala","Gudupalle","Irala","Karvetinagar","Kuppam","Nagari","Nindra","Palamaner","Palasamudram","Peddapanjani","Penumuru","Pulicherla","Puthalapattu","Ramakuppam","Rompicherla","Santhipuram","Srirangarajapuram","Thavanampalle","Vedurukuppam","Venkatagirikota","Vijayapuram","Yadamari"],
+      "Dr. B.R. Ambedkar Konaseema": ["Ainavilli","Allavaram","Alumuru","Amalapuram","Ambajipeta","Atreyapuram","I. Polavaram","K. Gangavaram","Katrenikona","Kothapeta","Malikipuram","Mamidikuduru","Mummidivaram","P. Gannavaram","Ramachandrapuram","Ravulapalem","Razole","Sakhinetipalle","Uppalaguptam"],
+      "East Godavari": ["Anaparthi","Biccavolu","Chagallu","Devarapalle","Gokavaram","Gopalapuram","Kadiam","Kapileswarapuram","Korukonda","Kovvur","Mandapeta","Nallajerla","Nidadavolu","Peravali","Rajamahendravaram Rural","Rajamahendravaram Urban","Rajanagaram","Rangampeta","Rayavaram","Seethanagaram","Tallapudi","Undrajavaram"],
+      "Eluru": ["Agiripalli","Bhimadole","Buttayagudem","Chatrai","Chintalapudi","Denduluru","Dwaraka Tirumala","Eluru Rural","Eluru Urban","Jangareddygudem","Jeelugu Milli","Kaikalur","Kalidindi","Kamavarapukota","Koyyalagudem","Kukunuru","Lingapalem","Mandavalli","Mudinepalli","Musunuru","Nidamarru","Nuzvid","Pedapadu","Pedavegi","Polavaram","T. Narasapuram","Unguturu","Velairpadu"],
+      "Guntur": ["Chebrolu","Duggirala","Guntur East","Guntur West","Kakumanu","Kollipara","Mangalagiri","Medikonduru","Pedakakani","Pedanandipadu","Phirangipuram","Ponnur","Prathipadu","Tadepalle","Tadikonda","Tenali","Thullur","Vatticherukuru"],
+      "Kakinada": ["Gandepalle","Gollaprolu","Jaggampeta","Kajuluru","Kakinada Rural","Kakinada Urban","Karapa","Kirlampudi","Kotananduru","Pedapudi","Peddapuram","Pithapuram","Prathipadu","Rowthulapudi","Samalkota","Sankhavaram","Thallarevu","Thondangi","Tuni","U. Kothapalli","Yeleswaram"],
+      "Krishna": ["Avanigadda","Bantumilli","Bapulapadu","Challapalli","Gannavaram","Ghantasala","Gudivada","Gudlavalleru","Guduru","Kankipadu","Koduru","Kruthivennu","Machilipatnam North","Machilipatnam South","Mopidevi","Movva","Nagayalanka","Nandivada","Pamarru","Pamidimukkala","Pedana","Pedaparupudi","Penamaluru","Thotlavalluru","Unguturu","Vuyyuru"],
+      "Kurnool": ["Adoni Rural","Adoni Urban","Alur","Aspari","C. Belagal","Chippagiri","Devanakonda","Gonegandla","Gudur","Halaharvi","Holagunda","Kallur","Kodumur","Kosigi","Kowthalam","Krishnagiri","Kurnool Rural","Kurnool Urban","Maddikera East","Mantralayam","Nandavaram","Orvakal","Pattikonda","Pedda Kadabur","Tuggali","Veldurthi","Yemmiganur"],
+      "Markapuram": ["Ardhaveedu","Bestavaripeta","Chandrasekharapuram","Cumbum","Dornala","Giddalur","Hanumanthunipadu","Kanigiri","Komarolu","Konakanamitla","Markapuram","Pamuru","Pedacherlopalle","Pedda Araveedu","Podili","Pullalacheruvu","Racherla","Tarlupadu","Tripuranthakam","Veligandla","Yerragondapalem"],
+      "Nandyal": ["Allagadda","Atmakur","Banaganapalli","Bandi Atmakur","Bethamcherla","Chagalamarri","Dhone","Dornipadu","Gadivemula","Gospadu","Jupadu Bunglow","Koilkuntla","Kolimigundla","Kothapalle","Mahanandi","Miduthuru","Nandikotkur","Nandyal Rural","Nandyal Urban","Owk","Pagidyala","Pamulapadu","Panyam","Peapully","Rudravaram","Sanjamala","Sirivella","Srisailam","Uyyalawada","Velgodu"],
+      "NTR": ["A. Konduru","Chandarlapadu","G. Konduru","Gampalagudem","Ibrahimpatnam","Jaggayyapeta","Kanchikacherla","Mylavaram","Nandigama","Penuganchiprolu","Reddigudem","Tiruvuru","Vatsavai","Veerullapadu","Vijayawada Central","Vijayawada East","Vijayawada North","Vijayawada Rural","Vijayawada West","Vissannapeta"],
+      "Palnadu": ["Amaravathi","Atchampet","Bellamkonda","Bollapalle","Chilakaluripeta","Dachepalle","Durgi","Edlapadu","Gurazala","Ipur","Karempudi","Krosuru","Machavaram","Macherla","Muppalla","Nadendla","Narasaraopet","Nekarikallu","Nuzendla","Pedakurapadu","Piduguralla","Rajupalem","Rentachintala","Rompicherla","Sattenapalli","Savalyapuram","Veldurthi","Vinukonda"],
+      "Parvathipuram Manyam": ["Balijipeta","Bhamini","Garugubilli","Gummalaxmipuram","Jiyyammavalasa","Komarada","Kurupam","Makkuva","Palakonda","Panchipenta","Parvathipuram","Salur","Seethanagaram","Seethampeta","Veeraghattam"],
+      "Polavaram": ["Addateegala","Chinturu","Devipatnam","Gangavaram","Gurthedu","Kunavaram","Maredumilli","Nellipaka","Rajavommangi","Rampachodavaram","Vara Ramachandrapuram","Y. Ramavaram"],
+      "Prakasam": ["Addanki","Ballikurava","Chimakurthi","Darsi","Donakonda","Gudluru","J. Panguluru","Jarugumalli","Kandukur","Kondapi","Korisapadu","Kothapatnam","Kurichedu","Lingasamudram","Maddipadu","Marripudi","Mundlamuru","Naguluppalapadu","Ongole Rural","Ongole Urban","Ponnaluru","Santhamaguluru","Santhanuthalapadu","Singarayakonda","Tallur","Tangutur","Ulavapadu","Valetivaripalem"],
+      "Sri Potti Sriramulu Nellore": ["Allur","Ananthasagaram","Anumasamudrampeta","Atmakur","Bogole","Buchireddypalem","Chejerla","Chillakur","Dagadarthi","Duttalur","Gudur","Indukurpet","Jaladanki","Kaligiri","Kaluvoya","Kavali","Kodavalur","Kondapuram","Kota","Kovur","Manubolu","Marripadu","Muthukur","Nellore Rural","Nellore Urban","Podalakur","Rapur","Sangam","Seetharamapuram","Sydapuram","Thotapalli Gudur","Udayagiri","Varikuntapadu","Venkatachalam","Vidavalur","Vinjamur"],
+      "Sri Sathya Sai": ["Agali","Amadagur","Amarapuram","Bathalapalle","Bukkapatnam","Chennekothapalle","Chilamathur","Dharmavaram","Gandlapenta","Gorantla","Gudibanda","Hindupur","Kadiri","Kanaganapalle","Kothacheruvu","Lepakshi","Madakasira","Mudigubba","Nallacheruvu","Nallamada","Nambulapulakunta","Obuladevaracheruvu","Parigi","Penukonda","Puttaparthi","Ramagiri","Roddam","Rolla","Somandepalle","Tadimarri","Talupula","Tanakal"],
+      "Srikakulam": ["Amadalavalasa","Burja","Etcherla","Ganguvarisigadam","Gara","Hiramandalam","Ichchapuram","Jalumuru","Kanchili","Kaviti","Kotabommali","Kothuru","Lakshminarasupeta","Laveru","Mandasa","Meliaputti","Nandigama","Narasannapeta","Palasa","Pathapatnam","Polaki","Ponduru","Ranastalam","Santha Bommali","Saravakota","Sarubujjili","Sompeta","Srikakulam","Tekkali","Vajrapukotturu"],
+      "Tirupati": ["Balayapalli","Buchi Naidu Kandriga","Chandragiri","Chinnagottigallu","Chittamur","Chitvel","Dakkili","Doravarisatram","K.V.B. Puram","Nagalapuram","Naidupet","Narayanavanam","Obulavaripalle","Ozili","Pakala","Pellakur","Penagalur","Pichatur","Pullampeta","Puttur","Railway Koduru","Ramachandrapuram","Renigunta","Satyavedu","Srikalahasti","Sullurpeta","Tada","Thottambedu","Tirupati Rural","Tirupati Urban","Vadamalapet","Vakadu","Varadaiahpalem","Venkatagiri","Yerravaripalem","Yerpedu"],
+      "Visakhapatnam": ["Anandapuram","Bheemunipatnam","Gajuwaka","Gopalapatnam","Maharanipeta","Mulagada","Padmanabham","Pedagantyada","Pendurthi","Seethammadhara","Visakhapatnam Rural"],
+      "Vizianagaram": ["Badangi","Bhogapuram","Bobbili","Bondapalli","Cheepurupalli","Dattirajeru","Denkada","Gajapathinagaram","Gantyada","Garividi","Gurla","Jami","Kothavalasa","Lakkavarapukota","Mentada","Merakamudidam","Nellimarla","Poosapatirega","Rajam","Ramabhadrapuram","Regidi Amadalavalasa","Santhakavati","Srungavarapukota","Therlam","Vangara","Vepada","Vizianagaram Rural","Vizianagaram Urban"],
+      "West Godavari": ["Achanta","Akiveedu","Attili","Bhimavaram","Ganapavaram","Iragavaram","Kalla","Mogalthur","Narasapuram","Palakoderu","Palakollu","Pentapadu","Penugonda","Penumantra","Poduru","Tadepalligudem","Tanuku","Undi","Veeravasaram","Yelamanchili"],
+      "YSR Kadapa": ["Atlur","B. Kodur","Badvel","Brahmamgari Matam","Chakarayapet","Chapadu","Chennur","Chinthakommadinne","Duvvur","Gopavaram","Jammalamadugu","Kadapa","Kalasapadu","Kamalapuram","Khajipeta","Kondapuram","Lingala","Muddanur","Mydukur","Mylavaram","Nandalur","Peddamudium","Pendlimarri","Porumamilla","Proddatur","Pulivendula","Rajampeta","Rajupalem","Siddavatam","Simhadripuram","Sri Avadhutha Kasinayana","T. Sundupalle","Thondur","Vallur","Veeraballi","Veerapunayunipalle","Vempalle","Vemula","Vontimitta","Yerraguntla"]
+    };
+
+    let submissions = {};
+    let currentDistrict = Object.keys(DATA_MAP)[0];
+    let currentMandal = DATA_MAP[currentDistrict][0];
+    let currentFilter = 'all';
+    let classCounts = { 6:0, 7:0, 8:0, 9:0, 10:0, 11:0, 12:0 };
+
+    function init() {
+      const sel = document.getElementById('districtSelect');
+      const districts = Object.keys(DATA_MAP);
+      document.getElementById('districtCountLabel').textContent = `1. SELECT DISTRICT (${districts.length})`;
+      districts.forEach(d => {
+        const opt = document.createElement('option');
+        opt.value = d;
+        opt.textContent = d;
+        sel.appendChild(opt);
+      });
+
+      buildClassGrid();
+      renderMandalList();
+      selectMandal(currentMandal);
+      loadSubmissions();
+    }
+
+    function loadSubmissions() {
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run.withSuccessHandler(data => {
+          submissions = data || {};
+          renderMandalList();
+          updateProgress();
+          selectMandal(currentMandal);
+        }).getAllSubmissions();
+      } else {
+        fetch(`${WEB_APP_URL}?action=getAll`)
+          .then(res => res.json())
+          .then(data => {
+            submissions = data || {};
+            renderMandalList();
+            updateProgress();
+            selectMandal(currentMandal);
+          })
+          .catch(() => showToast('Could not load saved data from Google Sheet.', true));
+      }
+    }
+
+    function buildClassGrid() {
+      const grid = document.getElementById('classGrid');
+      grid.innerHTML = '';
+      for (let c = 6; c <= 12; c++) {
+        const card = document.createElement('div');
+        card.className = 'class-card';
+        card.innerHTML = `
+          <span class="class-label">Class ${c}</span>
+          <div class="stepper">
+            <button type="button" class="step-btn" onclick="stepClass(${c}, -1)">−</button>
+            ${[0,1,2,3].map(n => `<button type="button" class="num-btn" id="c${c}_${n}" onclick="setClass(${c}, ${n})">${n}</button>`).join('')}
+            <button type="button" class="step-btn" onclick="stepClass(${c}, 1)">+</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      }
+    }
+
+    function setClass(c, val) {
+      classCounts[c] = Math.max(0, Math.min(3, val));
+      updateClassButtons();
+      updateTotalPreview();
+    }
+
+    function stepClass(c, delta) {
+      setClass(c, classCounts[c] + delta);
+    }
+
+    function updateClassButtons() {
+      for (let c = 6; c <= 12; c++) {
+        for (let n = 0; n <= 3; n++) {
+          const btn = document.getElementById(`c${c}_${n}`);
+          if (btn) btn.classList.toggle('active', classCounts[c] === n);
+        }
+      }
+    }
+
+    function updateTotalPreview() {
+      const sum = Object.values(classCounts).reduce((a, b) => a + b, 0);
+      const key = currentDistrict + '||' + currentMandal;
+      document.getElementById('totalQualifiedText').textContent = submissions[key]
+        ? `${sum} (Saved: ${submissions[key].total})`
+        : `${sum} (Pending save)`;
+    }
+
+    function onDistrictChange() {
+      currentDistrict = document.getElementById('districtSelect').value;
+      document.getElementById('mandalSearch').value = '';
+      currentMandal = DATA_MAP[currentDistrict][0];
+      renderMandalList();
+      updateProgress();
+      selectMandal(currentMandal);
+    }
+
+    function setFilter(f, btn) {
+      currentFilter = f;
+      document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderMandalList();
+    }
+
+    function updateProgress() {
+      const mandals = DATA_MAP[currentDistrict];
+      const submittedCount = mandals.filter(m => submissions[currentDistrict + '||' + m]).length;
+      document.getElementById('progressText').textContent = `${submittedCount} / ${mandals.length} Submitted`;
+      document.getElementById('progressFill').style.width = `${(submittedCount / mandals.length) * 100}%`;
+    }
+
+    function renderMandalList() {
+      const list = document.getElementById('mandalList');
+      const query = document.getElementById('mandalSearch').value.toLowerCase();
+      const mandals = DATA_MAP[currentDistrict];
+      document.getElementById('mandalCountLabel').textContent = `2. SELECT MANDAL (${mandals.length})`;
+
+      list.innerHTML = '';
+      mandals.forEach(m => {
+        const isSub = !!submissions[currentDistrict + '||' + m];
+        if (currentFilter === 'pending' && isSub) return;
+        if (currentFilter === 'submitted' && !isSub) return;
+        if (query && !m.toLowerCase().includes(query)) return;
+
+        const div = document.createElement('div');
+        div.className = 'mandal-item' + (m === currentMandal ? ' selected' : '');
+        div.onclick = () => selectMandal(m);
+        div.innerHTML = `
+          <span class="mandal-name">${m}</span>
+          <span class="badge ${isSub ? 'submitted' : 'pending'}">${isSub ? '✓ Submitted' : '🕒 Pending'}</span>
+        `;
+        list.appendChild(div);
+      });
+      updateProgress();
+    }
+
+    function selectMandal(mandal) {
+      currentMandal = mandal;
+      document.getElementById('activeDistrictTitle').textContent = currentDistrict;
+      document.getElementById('activeMandalTitle').textContent = mandal;
+
+      const record = submissions[currentDistrict + '||' + mandal];
+      const badge = document.getElementById('activeStatusBadge');
+
+      if (record) {
+        badge.className = 'badge submitted';
+        badge.textContent = '✓ Submitted';
+        classCounts = { 6:record.c6, 7:record.c7, 8:record.c8, 9:record.c9, 10:record.c10, 11:record.c11, 12:record.c12 };
+        document.getElementById('teacherName').value = record.teacherName;
+        document.getElementById('teacherPhone').value = record.phone;
+      } else {
+        badge.className = 'badge pending';
+        badge.textContent = '🕒 Pending';
+        classCounts = { 6:0, 7:0, 8:0, 9:0, 10:0, 11:0, 12:0 };
+        document.getElementById('teacherName').value = '';
+        document.getElementById('teacherPhone').value = '';
+      }
+
+      document.getElementById('saveBtn').textContent = record
+        ? '✏️ Update Mandal Submission'
+        : '💾 Save Mandal Submission';
+
+      updateClassButtons();
+      updateTotalPreview();
+      document.querySelectorAll('.mandal-item').forEach(el => {
+        el.classList.toggle('selected', el.querySelector('.mandal-name').textContent === mandal);
+      });
+    }
+
+    function saveSubmission() {
+      const teacherName = document.getElementById('teacherName').value.trim();
+      const phone = document.getElementById('teacherPhone').value.trim();
+
+      if (!teacherName) { showToast('Please enter Nodal Teacher Name', true); return; }
+      if (!/^\d{10}$/.test(phone)) { showToast('Please enter a valid 10-digit Phone Number', true); return; }
+
+      const payload = {
+        district: currentDistrict,
+        mandal: currentMandal,
+        c6: classCounts[6], c7: classCounts[7], c8: classCounts[8],
+        c9: classCounts[9], c10: classCounts[10], c11: classCounts[11], c12: classCounts[12],
+        teacherName, phone
+      };
+
+      const btn = document.getElementById('saveBtn');
+      const isEdit = !!submissions[currentDistrict + '||' + currentMandal];
+      btn.disabled = true;
+      btn.textContent = isEdit ? 'Updating...' : 'Saving...';
+
+      const onSuccess = (saved) => {
+        submissions[saved.district + '||' + saved.mandal] = saved;
+        btn.disabled = false;
+        renderMandalList();
+        selectMandal(currentMandal);
+        showToast(`${isEdit ? 'Updated' : 'Saved'} ${saved.mandal} successfully!`);
+      };
+
+      const onError = (err) => {
+        btn.disabled = false;
+        btn.textContent = isEdit ? '✏️ Update Mandal Submission' : '💾 Save Mandal Submission';
+        showToast('Error saving data: ' + (err.message || err), true);
+      };
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(onSuccess)
+          .withFailureHandler(onError)
+          .saveMandalSubmission(payload);
+      } else {
+        fetch(WEB_APP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        })
+          .then(res => res.json())
+          .then(result => {
+            if (result.status === 'ok') onSuccess(result.data);
+            else onError(result.message);
+          })
+          .catch(onError);
+      }
+    }
+
+    function switchView(view) {
+      const isEntry = view === 'entry';
+      document.getElementById('entryView').classList.toggle('hidden', !isEntry);
+      document.getElementById('summaryView').classList.toggle('hidden', isEntry);
+      document.getElementById('tabEntry').classList.toggle('active', isEntry);
+      document.getElementById('tabSummary').classList.toggle('active', !isEntry);
+      if (!isEntry) renderSummary();
+    }
+
+    function renderSummary() {
+      const tbody = document.getElementById('summaryTableBody');
+      tbody.innerHTML = '';
+      Object.keys(DATA_MAP).forEach(d => {
+        const mandals = DATA_MAP[d];
+        let sub = 0, totals = [0,0,0,0,0,0,0], grand = 0;
+        mandals.forEach(m => {
+          const r = submissions[d + '||' + m];
+          if (r) {
+            sub++;
+            totals[0]+=r.c6; totals[1]+=r.c7; totals[2]+=r.c8;
+            totals[3]+=r.c9; totals[4]+=r.c10; totals[5]+=r.c11; totals[6]+=r.c12;
+            grand += r.total;
+          }
+        });
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${d}</strong></td>
+          <td>${sub} / ${mandals.length}</td>
+          ${totals.map(t => `<td>${t}</td>`).join('')}
+          <td><strong>${grand}</strong></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function showToast(msg, isError) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.background = isError ? '#b91c1c' : '#166534';
+      t.style.display = 'block';
+      setTimeout(() => t.style.display = 'none', 3000);
+    }
+
+    window.onload = init;
+  </script>
+</body>
+</html>
