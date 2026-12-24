@@ -118,6 +118,21 @@
     .step-btn:hover, .num-btn:hover { background: #f1f5f9; }
     .num-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
+    /* Saved Teacher Chip */
+    .teacher-chip {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #eef4f9; border: 1px solid #c5d9eb; border-radius: 10px;
+      padding: 12px 14px; margin-bottom: 22px; gap: 12px;
+    }
+    .teacher-chip-info { font-size: 13px; color: var(--text); }
+    .teacher-chip-info strong { color: var(--primary-dark); }
+    .teacher-chip-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .chip-edit-btn {
+      background: #fff; border: 1px solid var(--border); color: var(--primary);
+      padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .chip-edit-btn:hover { background: #f8fafc; }
+
     .teacher-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 22px; }
     @media (max-width: 600px) { .teacher-grid { grid-template-columns: 1fr; } }
     .field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
@@ -212,7 +227,18 @@
         <div class="class-grid" id="classGrid"></div>
 
         <div class="sub-heading" style="margin-bottom: 10px;">Nodal Teacher Details</div>
-        <div class="teacher-grid">
+
+        <!-- Compact chip shown after first save -->
+        <div class="teacher-chip hidden" id="teacherChip">
+          <div class="teacher-chip-info">
+            <div><strong id="chipTeacherName">-</strong></div>
+            <div class="teacher-chip-sub">Phone: <span id="chipTeacherPhone">-</span> (auto-applied to next entries)</div>
+          </div>
+          <button type="button" class="chip-edit-btn" onclick="showTeacherInputs()">✏️ Change</button>
+        </div>
+
+        <!-- Editable inputs shown on first entry or when Change is clicked -->
+        <div class="teacher-grid" id="teacherInputs">
           <div class="field">
             <label for="teacherName">Nodal Teacher Name</label>
             <input type="text" id="teacherName" placeholder="Enter full name" />
@@ -301,6 +327,31 @@
     let currentMandal = DATA_MAP[currentDistrict][0];
     let currentFilter = 'all';
     let classCounts = { 6:0, 7:0, 8:0, 9:0, 10:0, 11:0, 12:0 };
+
+    // Saved Nodal Teacher details (persisted in localStorage)
+    let savedTeacher = {
+      name: localStorage.getItem('nodalTeacherName') || '',
+      phone: localStorage.getItem('nodalTeacherPhone') || ''
+    };
+
+    function cacheTeacherDetails(name, phone) {
+      savedTeacher = { name, phone };
+      localStorage.setItem('nodalTeacherName', name);
+      localStorage.setItem('nodalTeacherPhone', phone);
+    }
+
+    function showTeacherChip(name, phone) {
+      document.getElementById('chipTeacherName').textContent = name;
+      document.getElementById('chipTeacherPhone').textContent = phone;
+      document.getElementById('teacherChip').classList.remove('hidden');
+      document.getElementById('teacherInputs').classList.add('hidden');
+    }
+
+    function showTeacherInputs() {
+      document.getElementById('teacherChip').classList.add('hidden');
+      document.getElementById('teacherInputs').classList.remove('hidden');
+      document.getElementById('teacherName').focus();
+    }
 
     function init() {
       const sel = document.getElementById('districtSelect');
@@ -447,12 +498,18 @@
         classCounts = { 6:record.c6, 7:record.c7, 8:record.c8, 9:record.c9, 10:record.c10, 11:record.c11, 12:record.c12 };
         document.getElementById('teacherName').value = record.teacherName;
         document.getElementById('teacherPhone').value = record.phone;
+        showTeacherChip(record.teacherName, record.phone);
       } else {
         badge.className = 'badge pending';
         badge.textContent = '🕒 Pending';
         classCounts = { 6:0, 7:0, 8:0, 9:0, 10:0, 11:0, 12:0 };
-        document.getElementById('teacherName').value = '';
-        document.getElementById('teacherPhone').value = '';
+        document.getElementById('teacherName').value = savedTeacher.name;
+        document.getElementById('teacherPhone').value = savedTeacher.phone;
+        if (savedTeacher.name && /^\d{10}$/.test(savedTeacher.phone)) {
+          showTeacherChip(savedTeacher.name, savedTeacher.phone);
+        } else {
+          showTeacherInputs();
+        }
       }
 
       document.getElementById('saveBtn').textContent = record
@@ -470,8 +527,11 @@
       const teacherName = document.getElementById('teacherName').value.trim();
       const phone = document.getElementById('teacherPhone').value.trim();
 
-      if (!teacherName) { showToast('Please enter Nodal Teacher Name', true); return; }
-      if (!/^\d{10}$/.test(phone)) { showToast('Please enter a valid 10-digit Phone Number', true); return; }
+      if (!teacherName) { showTeacherInputs(); showToast('Please enter Nodal Teacher Name', true); return; }
+      if (!/^\d{10}$/.test(phone)) { showTeacherInputs(); showToast('Please enter a valid 10-digit Phone Number', true); return; }
+
+      // Save details locally so they are auto-loaded for all next entries
+      cacheTeacherDetails(teacherName, phone);
 
       const payload = {
         district: currentDistrict,
