@@ -190,7 +190,7 @@
         <div class="progress-box">
           <div class="progress-head">
             <span>District Progress</span>
-            <span id="progressText">0 / 0 Submitted</span>
+            <span id="progressText">Select a district</span>
           </div>
           <div class="progress-track">
             <div class="progress-fill" id="progressFill"></div>
@@ -213,10 +213,10 @@
       <div class="card">
         <div class="panel-header">
           <div>
-            <div class="panel-district" id="activeDistrictTitle">-</div>
-            <h2 class="panel-mandal" id="activeMandalTitle">-</h2>
+            <div class="panel-district" id="activeDistrictTitle">No District Selected</div>
+            <h2 class="panel-mandal" id="activeMandalTitle">Select a district first</h2>
           </div>
-          <span class="badge pending" id="activeStatusBadge">🕒 Pending</span>
+          <span class="badge pending" id="activeStatusBadge">🕒 Waiting</span>
         </div>
 
         <div class="sub-heading">
@@ -250,8 +250,8 @@
         </div>
 
         <div class="panel-footer">
-          <div class="total-text">Sheet-evaluated Total Qualified: <strong id="totalQualifiedText">Pending save</strong></div>
-          <button class="save-btn" id="saveBtn" onclick="saveSubmission()">💾 Save Mandal Submission</button>
+          <div class="total-text">Sheet-evaluated Total Qualified: <strong id="totalQualifiedText">Select a mandal to begin</strong></div>
+          <button class="save-btn" id="saveBtn" onclick="saveSubmission()" disabled>💾 Save Mandal Submission</button>
         </div>
       </div>
     </div>
@@ -323,8 +323,8 @@
     };
 
     let submissions = {};
-    let currentDistrict = Object.keys(DATA_MAP)[0];
-    let currentMandal = DATA_MAP[currentDistrict][0];
+    let currentDistrict = '';
+    let currentMandal = '';
     let currentFilter = 'all';
     let classCounts = { 6:0, 7:0, 8:0, 9:0, 10:0, 11:0, 12:0 };
 
@@ -357,6 +357,12 @@
       const sel = document.getElementById('districtSelect');
       const districts = Object.keys(DATA_MAP);
       document.getElementById('districtCountLabel').textContent = `1. SELECT DISTRICT (${districts.length})`;
+
+      const defaultOpt = document.createElement('option');
+      defaultOpt.value = '';
+      defaultOpt.textContent = '-- Select District --';
+      sel.appendChild(defaultOpt);
+
       districts.forEach(d => {
         const opt = document.createElement('option');
         opt.value = d;
@@ -366,8 +372,22 @@
 
       buildClassGrid();
       renderMandalList();
-      selectMandal(currentMandal);
+      resetEntryPanel();
       loadSubmissions();
+    }
+
+    function resetEntryPanel() {
+      document.getElementById('activeDistrictTitle').textContent = currentDistrict || 'No District Selected';
+      document.getElementById('activeMandalTitle').textContent = currentDistrict ? 'Select a mandal from the list' : 'Select a district first';
+      const badge = document.getElementById('activeStatusBadge');
+      badge.className = 'badge pending';
+      badge.textContent = '🕒 Waiting';
+      classCounts = { 6:0, 7:0, 8:0, 9:0, 10:0, 11:0, 12:0 };
+      updateClassButtons();
+      document.getElementById('totalQualifiedText').textContent = 'Select a mandal to begin';
+      const btn = document.getElementById('saveBtn');
+      btn.disabled = true;
+      btn.textContent = '💾 Save Mandal Submission';
     }
 
     function loadSubmissions() {
@@ -376,7 +396,7 @@
           submissions = data || {};
           renderMandalList();
           updateProgress();
-          selectMandal(currentMandal);
+          if (currentMandal) selectMandal(currentMandal);
         }).getAllSubmissions();
       } else {
         fetch(`${WEB_APP_URL}?action=getAll`)
@@ -385,7 +405,7 @@
             submissions = data || {};
             renderMandalList();
             updateProgress();
-            selectMandal(currentMandal);
+            if (currentMandal) selectMandal(currentMandal);
           })
           .catch(() => showToast('Could not load saved data from Google Sheet.', true));
       }
@@ -410,12 +430,14 @@
     }
 
     function setClass(c, val) {
+      if (!currentMandal) return;
       classCounts[c] = Math.max(0, Math.min(3, val));
       updateClassButtons();
       updateTotalPreview();
     }
 
     function stepClass(c, delta) {
+      if (!currentMandal) return;
       setClass(c, classCounts[c] + delta);
     }
 
@@ -438,11 +460,11 @@
 
     function onDistrictChange() {
       currentDistrict = document.getElementById('districtSelect').value;
+      currentMandal = '';
       document.getElementById('mandalSearch').value = '';
-      currentMandal = DATA_MAP[currentDistrict][0];
       renderMandalList();
       updateProgress();
-      selectMandal(currentMandal);
+      resetEntryPanel();
     }
 
     function setFilter(f, btn) {
@@ -453,6 +475,11 @@
     }
 
     function updateProgress() {
+      if (!currentDistrict) {
+        document.getElementById('progressText').textContent = 'Select a district';
+        document.getElementById('progressFill').style.width = '0%';
+        return;
+      }
       const mandals = DATA_MAP[currentDistrict];
       const submittedCount = mandals.filter(m => submissions[currentDistrict + '||' + m]).length;
       document.getElementById('progressText').textContent = `${submittedCount} / ${mandals.length} Submitted`;
@@ -461,6 +488,13 @@
 
     function renderMandalList() {
       const list = document.getElementById('mandalList');
+      if (!currentDistrict) {
+        document.getElementById('mandalCountLabel').textContent = '2. SELECT MANDAL';
+        list.innerHTML = '<div style="padding:16px; text-align:center; color:#64748b; font-size:13px;">Please select a district above to view mandals.</div>';
+        updateProgress();
+        return;
+      }
+
       const query = document.getElementById('mandalSearch').value.toLowerCase();
       const mandals = DATA_MAP[currentDistrict];
       document.getElementById('mandalCountLabel').textContent = `2. SELECT MANDAL (${mandals.length})`;
@@ -512,7 +546,9 @@
         }
       }
 
-      document.getElementById('saveBtn').textContent = record
+      const btn = document.getElementById('saveBtn');
+      btn.disabled = false;
+      btn.textContent = record
         ? '✏️ Update Mandal Submission'
         : '💾 Save Mandal Submission';
 
@@ -524,6 +560,11 @@
     }
 
     function saveSubmission() {
+      if (!currentDistrict || !currentMandal) {
+        showToast('Please select both District and Mandal first.', true);
+        return;
+      }
+
       const teacherName = document.getElementById('teacherName').value.trim();
       const phone = document.getElementById('teacherPhone').value.trim();
 
